@@ -34,8 +34,17 @@
 
     <!-- Footer Controls -->
     <div class="hud-footer">
-      <div class="hud-controls-group">
-        <span style="font-size: 0.8rem; color: #9ca3af; font-weight: 600;">FULLSCREEN INSTRUMENT STAGE</span>
+      <!-- WMP Preset Controls -->
+      <div class="hud-controls-group wmp-controls-group" id="wmpControlsGroup">
+        <span class="hud-label">PRESET:</span>
+        <button class="hud-btn nav-btn" id="prevPresetBtn" title="Previous WMP Visualization">&lt;</button>
+        <select id="wmpPresetSelect" class="hud-select">
+          <option value="0">Alchemy — Glowing Tunnel &amp; Fireflies</option>
+          <option value="1">Ambience — Liquid Ocean Waves</option>
+          <option value="2">Bars &amp; Waves — Fire &amp; Spike</option>
+        </select>
+        <button class="hud-btn nav-btn" id="nextPresetBtn" title="Next WMP Visualization">&gt;</button>
+        <button class="hud-btn active" id="crtToggleBtn" title="Toggle CRT Scanlines">CRT FX</button>
       </div>
 
       <div class="hud-controls-group">
@@ -53,7 +62,7 @@
   <div class="fullscreen-overlay-prompt" id="fullscreenOverlay">
     <div class="fullscreen-prompt-card">
       <h2 id="promptHeading">Instrument Visuals</h2>
-      <p>Click anywhere or press the button below to enter full screen visuals mode.</p>
+      <p>Experience real-time instrument performance visuals, including 1990/2000s Windows Media Player visualizations!</p>
       <button class="prompt-btn" id="startFullscreenBtn">
         Enter Fullscreen Visuals
       </button>

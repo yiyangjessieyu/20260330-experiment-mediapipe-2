@@ -232,6 +232,21 @@ export function drawTheremin() {
   const amp      = audio.thereminActive ? (30 + volNorm * 80) : 5;
   const waveFreq = 0.04 + pNorm * 0.14;
 
+  // Dynamic Center Volume Glow Sphere (grows bigger when volume is higher)
+  if (audio.thereminActive && volNorm > 0.01) {
+    const centerGlowR = 40 + volNorm * 240;
+    const centerGrad = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, centerGlowR);
+    centerGrad.addColorStop(0, `rgba(${r},${g},${b},${Math.min(0.85, 0.25 + volNorm * 0.6)})`);
+    centerGrad.addColorStop(0.35, `rgba(${r},${g},${b},${0.35 * volNorm})`);
+    centerGrad.addColorStop(0.7, `rgba(${r},${g},${b},${0.12 * volNorm})`);
+    centerGrad.addColorStop(1, 'transparent');
+
+    ctx.fillStyle = centerGrad;
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, centerGlowR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   ctx.beginPath();
   ctx.lineWidth = 2.5;
   for (let x = 0; x <= W; x += 3) {

@@ -2,6 +2,7 @@
 // Renders pure instrument stage visuals without chord indicators or lesson boxes
 
 import { INSTRUMENT, FINGERTIP_IDS, HAND_CONNECTIONS, BG_COLORS } from './constants.js';
+import { renderWMPVisualizer, WMP_PRESETS } from './wmpVisualizer.js';
 
 const canvas = document.getElementById('visualsCanvas');
 const ctx = canvas.getContext('2d');
@@ -31,6 +32,11 @@ const telemetry = {
   landmarks: [],
   lastReceived: 0,
 };
+
+// ── Visualizer Modes & Preset State ────────────────────────────────────────────
+let visualMode = 'wmp';
+let wmpPresetIdx = 0;
+let showCRT = true;
 
 let audioEnabled = false;
 let audioCtx = null;
@@ -293,6 +299,21 @@ function drawThereminVisuals() {
   const amp = active ? (30 + volNorm * 80) : 5;
   const waveFreq = 0.04 + pNorm * 0.14;
 
+  // Dynamic Center Volume Glow Sphere (grows bigger when volume is higher)
+  if (active && volNorm > 0.01) {
+    const centerGlowR = 50 + volNorm * 280;
+    const centerGrad = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, centerGlowR);
+    centerGrad.addColorStop(0, `rgba(${r},${g},${b},${Math.min(0.9, 0.3 + volNorm * 0.6)})`);
+    centerGrad.addColorStop(0.35, `rgba(${r},${g},${b},${0.4 * volNorm})`);
+    centerGrad.addColorStop(0.7, `rgba(${r},${g},${b},${0.15 * volNorm})`);
+    centerGrad.addColorStop(1, 'transparent');
+
+    ctx.fillStyle = centerGrad;
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, centerGlowR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Main Waveform
   ctx.beginPath();
   ctx.lineWidth = 2.5;
@@ -398,28 +419,7 @@ function drawHands(landmarks2d) {
 // ── Main Render Loop ───────────────────────────────────────────────────────────
 function render() {
   requestAnimationFrame(render);
-  drawBackground();
-  drawCamera();
-
-  switch (telemetry.currentInstrument) {
-    case INSTRUMENT.GUITAR:
-      drawGuitarFrets();
-      drawStringSet();
-      break;
-    case INSTRUMENT.GUZHENG:
-      drawGuzhengBody();
-      drawStringSet();
-      drawGuzNoteLabels();
-      break;
-    case INSTRUMENT.DRUMS:
-      drawDrumsVisuals();
-      break;
-    case INSTRUMENT.THEREMIN:
-      drawThereminVisuals();
-      break;
-  }
-
-  drawHands(telemetry.landmarks);
+  renderWMPVisualizer(ctx, W, H, telemetry, wmpPresetIdx, { showCRT });
 
   // HUD text updates
   if (telemetry.currentInstrument === INSTRUMENT.THEREMIN && telemetry.theremin.active) {
@@ -516,3 +516,41 @@ function resetHudTimer() {
 window.addEventListener('mousemove', resetHudTimer);
 window.addEventListener('click', resetHudTimer);
 resetHudTimer();
+
+// ── WMP Preset Event Wire-up ──────────────────────────────────
+const wmpPresetSelect = document.getElementById('wmpPresetSelect');
+const prevPresetBtn = document.getElementById('prevPresetBtn');
+const nextPresetBtn = document.getElementById('nextPresetBtn');
+const crtToggleBtn = document.getElementById('crtToggleBtn');
+
+function setWmpPreset(idx) {
+  wmpPresetIdx = (idx + WMP_PRESETS.length) % WMP_PRESETS.length;
+  if (wmpPresetSelect) wmpPresetSelect.value = String(wmpPresetIdx);
+}
+
+if (wmpPresetSelect) {
+  wmpPresetSelect.addEventListener('change', (e) => setWmpPreset(parseInt(e.target.value, 10)));
+}
+if (prevPresetBtn) {
+  prevPresetBtn.addEventListener('click', () => setWmpPreset(wmpPresetIdx - 1));
+}
+if (nextPresetBtn) {
+  nextPresetBtn.addEventListener('click', () => setWmpPreset(wmpPresetIdx + 1));
+}
+
+if (crtToggleBtn) {
+  crtToggleBtn.addEventListener('click', () => {
+    showCRT = !showCRT;
+    crtToggleBtn.classList.toggle('active', showCRT);
+  });
+}
+
+// Check URL query parameters for initial mode (e.g. ?mode=wmp)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('mode') === 'wmp') {
+  setVisualMode('wmp');
+}
+if (urlParams.has('preset')) {
+  const p = parseInt(urlParams.get('preset'), 10);
+  if (!isNaN(p)) setWmpPreset(p);
+}

@@ -478,10 +478,10 @@ document.getElementById('skipNoteBtn').addEventListener('click', () => {
   advanceSongNote();
 });
 
-const launchVisualsBtn = document.getElementById('launchVisualsBtn');
-if (launchVisualsBtn) {
-  launchVisualsBtn.addEventListener('click', () => {
-    window.open('visuals.html', '_blank');
+const launchWmpBtn = document.getElementById('launchWmpBtn');
+if (launchWmpBtn) {
+  launchWmpBtn.addEventListener('click', () => {
+    window.open('visuals.html?mode=wmp', '_blank');
   });
 }
 
