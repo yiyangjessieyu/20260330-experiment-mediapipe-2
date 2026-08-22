@@ -2,7 +2,8 @@
 
 import { state } from './state.js';
 import { INSTRUMENT, MODE, FINGER_COLOR, FINGER_NAME } from './constants.js';
-import { strings, CHORDS, THEREMIN_NOTES } from './data.js';
+import { strings, CHORDS, THEREMIN_NOTES, NOTE_FREQ_MAP } from './data.js';
+import { THEREMIN_SONGS } from './songs.js';
 import { audio, initTheremin, playKarplusStrong } from './audio.js';
 import { buildSegments } from './render.js';
 import { clearDraw, resetDrawTracking } from './draw.js';
@@ -15,11 +16,8 @@ const feedbackEl    = document.getElementById('feedback');
 const chordPanel    = document.getElementById('chordPanel');
 const lessonHint    = document.getElementById('lessonHint');
 const stringLabels  = document.getElementById('stringLabels');
-const guitarSep     = document.getElementById('guitarSep');
-const guitarSubs    = document.getElementById('guitarSubModes');
 const thereminPanel = document.getElementById('thereminPanel');
-const thereminSep   = document.getElementById('thereminSep');
-const thereminSubs  = document.getElementById('thereminSubModes');
+const thereminSongPanel = document.getElementById('thereminSongPanel');
 
 // ── Feedback flash ─────────────────────────────────────────────────────────────
 
@@ -154,7 +152,7 @@ export function showChord(idx) {
     const color   = step.finger > 0 ? FINGER_COLOR[step.finger] : 'transparent';
     const numHtml = step.finger > 0
       ? `<span class="fnum" style="background:${color}">${step.finger}</span>`
-      : `<span class="fnum" style="background:transparent;border:1px solid rgba(160,120,50,0.4)">→</span>`;
+      : `<span class="fnum" style="background:transparent;border:1px solid var(--border)">-</span>`;
     stepsEl.innerHTML += `<div class="step">${numHtml}<span>${step.text}</span></div>`;
   });
 
@@ -167,7 +165,7 @@ export function showChord(idx) {
 export function advanceLesson() {
   const next = (state.currentChordIdx + 1) % CHORDS.length;
   if (next === 0) {
-    showFeedback('🎸 All chords done!', 2500);
+    showFeedback('All chords done!', 2500);
     state.chordProgress.fill(false);
   }
   showChord(next);
@@ -200,15 +198,19 @@ export function switchInstrument(instr) {
   }
 
   const isGuitar   = instr === INSTRUMENT.GUITAR;
+  const isGuzheng  = instr === INSTRUMENT.GUZHENG;
   const isTheremin = instr === INSTRUMENT.THEREMIN;
 
-  guitarSubs.style.display    = isGuitar   ? 'flex'  : 'none';
-  guitarSep.style.display     = isGuitar   ? 'block' : 'none';
-  stringLabels.style.display  = isGuitar   ? 'flex'  : 'none';
-  thereminSubs.style.display  = isTheremin ? 'flex'  : 'none';
-  thereminSep.style.display   = isTheremin ? 'block' : 'none';
+  // Show/hide instrument control cards
+  const guitarControls = document.getElementById('guitarControls');
+  const thereminControls = document.getElementById('thereminControls');
+  
+  if (guitarControls) guitarControls.classList.toggle('hidden', !isGuitar);  // Only show for guitar
+  if (thereminControls) thereminControls.classList.toggle('hidden', !isTheremin);
 
-  if (!isGuitar) {
+  stringLabels.style.display  = isGuitar || isGuzheng ? 'flex' : 'none';
+
+  if (!isGuitar) {  // Changed from !isGuitar && !isGuzheng
     chordPanel.classList.remove('visible');
     lessonHint.classList.remove('visible');
   } else if (state.currentMode === MODE.LESSON) {
@@ -218,9 +220,13 @@ export function switchInstrument(instr) {
 
   if (!isTheremin) {
     thereminPanel.classList.remove('visible');
+    thereminSongPanel.classList.remove('visible');
     state.thereminLessonActive = false;
+    state.thereminSongActive = false;
     state.thereminHoldStart    = null;
     state.thereminHoldFrac     = 0;
+    state.songHoldStart = null;
+    state.songHoldFrac = 0;
   }
 
   document.querySelectorAll('.instrBtn').forEach(b => {
@@ -279,15 +285,16 @@ export function switchAppMode(mode) {
   const inDrawMode = mode === 'draw';
 
   // Show/hide instrument controls
-  document.querySelectorAll('.instrBtn').forEach(b => {
-    b.style.display = inDrawMode ? 'none' : '';
-  });
-  document.getElementById('guitarSep').style.display     = inDrawMode ? 'none' : '';
-  document.getElementById('guitarSubModes').style.display = inDrawMode ? 'none' : '';
-  document.getElementById('thereminSep').style.display   = inDrawMode ? 'none' : '';
-  document.getElementById('thereminSubModes').style.display = inDrawMode ? 'none' : '';
+  const instrumentCard = document.querySelector('.instrument-card');
+  const guitarControls = document.getElementById('guitarControls');
+  const thereminControls = document.getElementById('thereminControls');
+  
+  if (instrumentCard) instrumentCard.style.display = inDrawMode ? 'none' : '';
+  if (guitarControls) guitarControls.style.display = inDrawMode ? 'none' : '';
+  if (thereminControls) thereminControls.style.display = inDrawMode ? 'none' : '';
 
   // Show/hide draw toolbar
+  const drawToolbar = document.getElementById('drawToolbar');
   if (drawToolbar) drawToolbar.style.display = inDrawMode ? 'flex' : 'none';
 
   // Mute theremin when leaving music mode
@@ -295,6 +302,7 @@ export function switchAppMode(mode) {
     audio.thereminGain.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.1);
     audio.thereminActive = false;
     state.thereminLessonActive = false;
+    state.thereminSongActive = false;
   }
 
   if (inDrawMode) resetDrawTracking();
@@ -331,10 +339,10 @@ export function showThereminNote(idx) {
 
 export function advanceThereminLesson() {
   state.thereminLessonProgress[state.thereminLessonIdx] = true;
-  showFeedback('✓ ' + THEREMIN_NOTES[state.thereminLessonIdx].name + '!', 1200);
+  showFeedback(THEREMIN_NOTES[state.thereminLessonIdx].name + ' Complete!', 1200);
   const next = (state.thereminLessonIdx + 1) % THEREMIN_NOTES.length;
   if (next === 0) {
-    showFeedback('🎶 Scale complete!', 2500);
+    showFeedback('Scale complete!', 2500);
     state.thereminLessonProgress.fill(false);
   }
   showThereminNote(next);
@@ -342,18 +350,28 @@ export function advanceThereminLesson() {
 
 document.getElementById('btnThereminFree').addEventListener('click', () => {
   state.thereminLessonActive = false;
+  state.thereminSongActive = false;
   state.thereminHoldStart    = null;
   state.thereminHoldFrac     = 0;
+  state.songHoldStart = null;
+  state.songHoldFrac = 0;
   document.getElementById('btnThereminFree').classList.add('active');
   document.getElementById('btnThereminLesson').classList.remove('active');
+  document.getElementById('btnThereminSong').classList.remove('active');
   thereminPanel.classList.remove('visible');
+  thereminSongPanel.classList.remove('visible');
 });
 
 document.getElementById('btnThereminLesson').addEventListener('click', () => {
   state.thereminLessonActive = true;
+  state.thereminSongActive = false;
+  state.songHoldStart = null;
+  state.songHoldFrac = 0;
   document.getElementById('btnThereminLesson').classList.add('active');
   document.getElementById('btnThereminFree').classList.remove('active');
+  document.getElementById('btnThereminSong').classList.remove('active');
   thereminPanel.classList.add('visible');
+  thereminSongPanel.classList.remove('visible');
   showThereminNote(state.thereminLessonIdx);
 });
 
@@ -361,4 +379,101 @@ document.getElementById('nextNoteBtn').addEventListener('click', () => {
   state.thereminHoldStart = null;
   state.thereminHoldFrac  = 0;
   advanceThereminLesson();
+});
+
+// ── Theremin song lesson ───────────────────────────────────────────────────────
+
+function buildSongProgressDots() {
+  const song = THEREMIN_SONGS[state.currentSongId];
+  if (!song) return;
+  const row = document.getElementById('songProgressRow');
+  row.innerHTML = '';
+  song.notes.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'progDot' + (i === state.songNoteIdx ? ' current' : '') + (i < state.songNoteIdx ? ' done' : '');
+    row.appendChild(dot);
+  });
+}
+
+export function showSongNote(idx) {
+  const song = THEREMIN_SONGS[state.currentSongId];
+  if (!song) return;
+  
+  state.songNoteIdx = idx;
+  if (idx >= song.notes.length) {
+    // Song complete
+    showFeedback('Song Complete! 🎉', 2500);
+    state.songNoteIdx = 0;
+    idx = 0;
+  }
+  
+  const note = song.notes[idx];
+  document.getElementById('songNoteDisplay').textContent = note.name;
+  document.getElementById('songLyricDisplay').textContent = note.lyric;
+  document.getElementById('songVolTip').textContent = note.volTip;
+  document.getElementById('songHoldFill').style.width = '0%';
+  buildSongProgressDots();
+}
+
+export function advanceSongNote() {
+  const song = THEREMIN_SONGS[state.currentSongId];
+  if (!song) return;
+  
+  const currentNote = song.notes[state.songNoteIdx];
+  showFeedback(`${currentNote.name} - ${currentNote.lyric} ✓`, 800);
+  
+  const next = state.songNoteIdx + 1;
+  if (next >= song.notes.length) {
+    showFeedback('🎵 Song Complete! 🎵', 2500);
+    setTimeout(() => {
+      state.songNoteIdx = 0;
+      showSongNote(0);
+    }, 2500);
+  } else {
+    showSongNote(next);
+  }
+}
+
+function loadSong(songId) {
+  state.currentSongId = songId;
+  state.songNoteIdx = 0;
+  const song = THEREMIN_SONGS[songId];
+  if (!song) return;
+  
+  document.getElementById('songComposer').textContent = `Composer: ${song.composer}`;
+  document.getElementById('songBpm').textContent = `BPM: ${song.bpm}`;
+  document.getElementById('songTechniqueGuide').textContent = song.techniqueGuide;
+  
+  showSongNote(0);
+}
+
+document.getElementById('btnThereminSong').addEventListener('click', () => {
+  state.thereminSongActive = true;
+  state.thereminLessonActive = false;
+  state.songHoldStart = null;
+  state.songHoldFrac = 0;
+  document.getElementById('btnThereminSong').classList.add('active');
+  document.getElementById('btnThereminLesson').classList.remove('active');
+  document.getElementById('btnThereminFree').classList.remove('active');
+  thereminPanel.classList.remove('visible');
+  thereminSongPanel.classList.add('visible');
+  loadSong(state.currentSongId);
+});
+
+document.getElementById('songSelector').addEventListener('change', (e) => {
+  loadSong(e.target.value);
+});
+
+document.getElementById('restartSongBtn').addEventListener('click', () => {
+  state.songNoteIdx = 0;
+  state.songHoldStart = null;
+  state.songHoldFrac = 0;
+  showSongNote(0);
+  showFeedback('Song restarted', 1000);
+});
+
+document.getElementById('skipNoteBtn').addEventListener('click', () => {
+  state.songHoldStart = null;
+  state.songHoldFrac = 0;
+  advanceSongNote();
 });

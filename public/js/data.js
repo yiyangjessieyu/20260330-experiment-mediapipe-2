@@ -28,27 +28,25 @@ export const strings = GUITAR_STRING_DEF.map((s, i) => ({
   lastTriggerTime: 0, segments: [],
 }));
 
-// ── Guzheng strings (D pentatonic, 13 strings, D3–F#5) ────────────────────────
+// ── Guzheng strings (D pentatonic, 7 strings, F#3–F#5) ────────────────────────
 const GUZHENG_DEF = [
-  { note: 'D3',  freq: 146.83 }, { note: 'E3',  freq: 164.81 },
   { note: 'F#3', freq: 185.00 }, { note: 'A3',  freq: 220.00 },
-  { note: 'B3',  freq: 246.94 }, { note: 'D4',  freq: 293.66 },
-  { note: 'E4',  freq: 329.63 }, { note: 'F#4', freq: 369.99 },
+  { note: 'D4',  freq: 293.66 }, { note: 'F#4', freq: 369.99 },
   { note: 'A4',  freq: 440.00 }, { note: 'B4',  freq: 493.88 },
   { note: 'D5',  freq: 587.33 }, { note: 'E5',  freq: 659.25 },
   { note: 'F#5', freq: 739.99 },
 ];
 
 export const guzStrings = GUZHENG_DEF.map((s, i) => {
-  const t = i / 12;
+  const t = i / 8;  // Updated from i/12 to i/8 for 9 strings
   // Color gradient: dark red (low) → bright gold (high)
   const r = Math.round(180 + t * 60);
   const g = Math.round(40  + t * 160);
   const b = Math.round(20  + t * 20);
   return {
     ...s,
-    yFrac: 0.14 + i * (0.72 / 12),
-    thickness: 3.8 - i * 0.18,
+    yFrac: 0.14 + i * (0.72 / 8),  // Updated from 0.72/12 to 0.72/8 for 9 strings
+    thickness: 3.8 - i * 0.30,      // Updated from 0.18 to 0.30 for better thickness distribution
     color: `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`,
     rgb: [r, g, b],   // precomputed so drawStringSet never parses at 60fps
     vibration: 0, vibPhase: 0,
@@ -76,6 +74,19 @@ export const THEREMIN_NOTES = [
   { name: 'B4', label: '',           freq: 493.88 },
   { name: 'C5', label: 'One octave up', freq: 523.25 },
 ];
+
+// ── Note to frequency map (for song lessons) ──────────────────────────────────
+export const NOTE_FREQ_MAP = {
+  'B3': 246.94,
+  'C4': 261.63,
+  'D4': 293.66,
+  'E4': 329.63,
+  'F4': 349.23,
+  'G4': 392.00,
+  'A4': 440.00,
+  'B4': 493.88,
+  'C5': 523.25,
+};
 
 // ── Chord shapes (guitar lesson) ───────────────────────────────────────────────
 export const CHORDS = [

@@ -22,7 +22,7 @@ function checkChordSuccess() {
   const hits       = chord.activeStrings.filter(si => strummedSet.has(si));
   if (hits.length >= Math.max(2, Math.ceil(chord.activeStrings.length * 0.75))) {
     state.chordProgress[state.currentChordIdx] = true;
-    showFeedback('Nice! ' + chord.name + ' ✓', 1200);
+    showFeedback('Nice! ' + chord.name, 1200);
     state.strumWindow = [];
     setTimeout(advanceLesson, 1400);
   }

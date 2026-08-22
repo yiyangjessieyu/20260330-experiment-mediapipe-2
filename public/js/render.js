@@ -297,6 +297,12 @@ export function drawTheremin() {
     if (_thereminHoldFill) _thereminHoldFill.style.width = `${state.thereminHoldFrac * 100}%`;
   }
 
+  // Update song lesson hold bar if active
+  if (state.thereminSongActive && state.songHoldFrac > 0) {
+    let _songHoldFill = document.getElementById('songHoldFill');
+    if (_songHoldFill) _songHoldFill.style.width = `${state.songHoldFrac * 100}%`;
+  }
+
   ctx.beginPath(); ctx.arc(pitchBarX, pitchBarY + audio.thereminPitchY * pitchBarH, 9, 0, Math.PI * 2);
   ctx.fillStyle = waveColor;
   ctx.shadowColor = waveColor; ctx.shadowBlur = 12;

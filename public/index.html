@@ -3,98 +3,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Air Guitar</title>
+<title>MediaPipe</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <h1>MediaPipe</h1>
+    </div>
 
-<video id="video" autoplay playsinline muted></video>
-<canvas id="canvas"></canvas>
+    <div class="mode-tabs">
+      <button class="modeTabBtn tab-btn active" data-appmode="music">MUSIC</button>
+      <!-- <button class="modeTabBtn tab-btn" data-appmode="draw">DRAW</button> -->
+    </div>
 
-<!-- Top bar -->
-<div id="topBar">
-  <!-- App-mode tabs -->
-  <button class="modeTabBtn active" data-appmode="music">🎵 MUSIC</button>
-  <button class="modeTabBtn" data-appmode="draw">🖌 DRAW</button>
-  <div class="topSep" id="modeSep"></div>
+    <div class="status-badge" id="status-badge">
+      <span class="status-dot"></span>
+      <span id="status-text">Camera Off</span>
+    </div>
+  </header>
 
-  <!-- Music-mode instrument buttons (hidden in draw mode) -->
-  <button class="instrBtn active" data-instr="guitar">GUITAR</button>
-  <button class="instrBtn" data-instr="guzheng">GUZHENG</button>
-  <button class="instrBtn" data-instr="drums">DRUMS</button>
-  <button class="instrBtn" data-instr="theremin">THEREMIN</button>
-  <div class="topSep" id="guitarSep"></div>
-  <div id="guitarSubModes">
-    <button class="modeBtn active" id="btnFreePlay">Free Play</button>
-    <button class="modeBtn" id="btnLesson">Chord Lesson</button>
-  </div>
-  <div class="topSep" id="thereminSep"></div>
-  <div id="thereminSubModes">
-    <button class="modeBtn active" id="btnThereminFree">Free Play</button>
-    <button class="modeBtn" id="btnThereminLesson">Note Lesson</button>
-  </div>
+  <!-- Main Workspace -->
+  <main class="main-content">
+    <!-- Left Column: Video Canvas & Visualizer -->
+    <section class="stage-section">
+      <div class="video-container" id="video-container">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvas"></canvas>
+
+        <!-- Start Overlay -->
+        <div class="start-overlay" id="startScreen">
+          <div class="start-card">
+            <h2>Ready to Play?</h2>
+            <p>Use your hands to play virtual instruments in real-time</p>
+            <button id="startBtn" class="btn-primary">
+              <span class="btn-text">Allow Camera & Play</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Controls -->
+    <aside class="controls-section">
+      <!-- Instrument Selection Card -->
+      <div class="card instrument-card">
+        <div class="card-header">
+          <h3>Instrument</h3>
+        </div>
+        <div class="instrument-buttons">
+          <button class="instrBtn btn-action active" data-instr="guitar">GUITAR</button>
+          <button class="instrBtn btn-action" data-instr="guzheng">GUZHENG</button>
+          <button class="instrBtn btn-action" data-instr="theremin">THEREMIN</button>
+        </div>
+      </div>
+
+      <!-- Guitar Controls -->
+      <div class="card guitar-card" id="guitarControls">
+        <div class="card-header">
+          <h3>Guitar</h3>
+        </div>
+        <div class="play-mode-toggle-row">
+          <span class="play-mode-label">Mode</span>
+          <div class="play-mode-switcher" id="guitarSubModes">
+            <button class="modeBtn play-mode-btn active" id="btnFreePlay">Free Play</button>
+            <button class="modeBtn play-mode-btn" id="btnLesson">Chord Lesson</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theremin Controls -->
+      <div class="card theremin-card hidden" id="thereminControls">
+        <div class="card-header">
+          <h3>Theremin</h3>
+        </div>
+        <div class="play-mode-toggle-row">
+          <span class="play-mode-label">Mode</span>
+          <div class="play-mode-switcher" id="thereminSubModes">
+            <button class="modeBtn play-mode-btn active" id="btnThereminFree">Free Play</button>
+            <button class="modeBtn play-mode-btn" id="btnThereminLesson">Note Lesson</button>
+            <button class="modeBtn play-mode-btn" id="btnThereminSong">Song Lesson</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- String labels (guitar only) -->
+      <div id="stringLabels">
+        <div class="strLabel" id="lbl0">E2</div>
+        <div class="strLabel" id="lbl1">A2</div>
+        <div class="strLabel" id="lbl2">D3</div>
+        <div class="strLabel" id="lbl3">G3</div>
+        <div class="strLabel" id="lbl4">B3</div>
+        <div class="strLabel" id="lbl5">E4</div>
+      </div>
+
+      <!-- Theremin lesson panel -->
+      <div class="card" id="thereminPanel">
+        <div class="card-header">
+          <h3>Note Lesson</h3>
+        </div>
+        <div id="thereminNoteDisplay">C4</div>
+        <div id="thereminNoteLabel">Middle C</div>
+        <div id="thereminHoldWrap">
+          <div id="thereminHoldFill"></div>
+        </div>
+        <div id="thereminHint">Move left hand to the glowing zone on the pitch bar</div>
+        <div id="thereminProgressRow"></div>
+        <button id="nextNoteBtn" class="btn-action secondary">Skip</button>
+      </div>
+
+      <!-- Theremin song lesson panel -->
+      <div class="card" id="thereminSongPanel">
+        <div class="card-header">
+          <h3>Song Lesson</h3>
+          <select id="songSelector" class="song-selector">
+            <option value="twinkle">Twinkle Twinkle Little Star</option>
+            <option value="rainbow">Somewhere Over the Rainbow</option>
+            <option value="odeToJoy">Ode to Joy</option>
+            <option value="jasmine">Jasmine Flower (茉莉花)</option>
+          </select>
+        </div>
+        <div id="songMetadata">
+          <div id="songComposer"></div>
+          <div id="songBpm"></div>
+        </div>
+        <div id="songTechniqueGuide"></div>
+        <div id="songNoteDisplay">C4</div>
+        <div id="songLyricDisplay">Twin-</div>
+        <div id="songVolTip">Steady (~50%)</div>
+        <div id="songHoldWrap">
+          <div id="songHoldFill"></div>
+        </div>
+        <div id="songProgressRow"></div>
+        <div class="song-controls">
+          <button id="restartSongBtn" class="btn-action secondary">Restart</button>
+          <button id="skipNoteBtn" class="btn-action secondary">Skip</button>
+        </div>
+      </div>
+
+      <!-- Chord panel (guitar lesson) -->
+      <div class="card" id="chordPanel">
+        <div class="card-header">
+          <h3>Chord Lesson</h3>
+        </div>
+        <div id="chordNameDisplay">Em</div>
+        <div id="chordFullName">E Minor</div>
+        <canvas id="chordDiagram" width="182" height="155"></canvas>
+        <div id="fingerLegend"></div>
+        <div id="chordSteps"></div>
+        <div id="progressRow"></div>
+        <button id="nextChordBtn" class="btn-action secondary">Skip</button>
+      </div>
+
+      <!-- Lesson hint -->
+      <div id="lessonHint" class="visible"></div>
+
+      <!-- Feedback flash -->
+      <div id="feedback"></div>
+    </aside>
+  </main>
 </div>
 
 <!-- Draw toolbar (shown only in draw mode) -->
 <div id="drawToolbar" style="display:none">
-  <button id="clearDrawBtn">✕ Clear</button>
+  <button id="clearDrawBtn" class="btn-action secondary">Clear</button>
 </div>
 
-<!-- String labels (guitar only) -->
-<div id="stringLabels">
-  <div class="strLabel" id="lbl0">E2</div>
-  <div class="strLabel" id="lbl1">A2</div>
-  <div class="strLabel" id="lbl2">D3</div>
-  <div class="strLabel" id="lbl3">G3</div>
-  <div class="strLabel" id="lbl4">B3</div>
-  <div class="strLabel" id="lbl5">E4</div>
-</div>
-
-<!-- Theremin lesson panel -->
-<div id="thereminPanel">
-  <div id="thereminNoteDisplay">C4</div>
-  <div id="thereminNoteLabel">Middle C</div>
-  <div id="thereminHoldWrap">
-    <div id="thereminHoldFill"></div>
-  </div>
-  <div id="thereminHint">Move left hand to the glowing zone on the pitch bar</div>
-  <div id="thereminProgressRow"></div>
-  <button id="nextNoteBtn">Skip →</button>
-</div>
-
-<!-- Chord panel (guitar lesson) -->
-<div id="chordPanel">
-  <div id="chordNameDisplay">Em</div>
-  <div id="chordFullName">E Minor</div>
-  <canvas id="chordDiagram" width="182" height="155"></canvas>
-  <div id="fingerLegend"></div>
-  <div id="chordSteps"></div>
-  <div id="progressRow"></div>
-  <button id="nextChordBtn">Skip →</button>
-</div>
-
-<!-- Lesson hint -->
-<div id="lessonHint" class="visible"></div>
-
-<!-- Feedback flash -->
-<div id="feedback"></div>
-
-<!-- Start screen -->
-<div id="startScreen">
-  <h1>AIR GUITAR</h1>
-  <p class="subtitle">Play real instruments with just your hands</p>
-  <p class="controls">
-    🎵 <strong>MUSIC MODE</strong><br>
-    GUITAR / GUZHENG — move hand up &amp; down across strings<br>
-    DRUMS — strike downward into each pad zone<br>
-    THEREMIN — left hand = pitch &nbsp;·&nbsp; right hand = volume<br><br>
-    🖌 <strong>DRAW MODE</strong><br>
-    1 finger = gold &nbsp;·&nbsp; 2 = red &nbsp;·&nbsp; 3 = blue &nbsp;·&nbsp; 4 = green &nbsp;·&nbsp; 5 = erase &nbsp;·&nbsp; fist = pen up
-  </p>
-  <button id="startBtn">ALLOW CAMERA &amp; PLAY</button>
-</div>
-
-<button id="reloadBtn" title="Reload">↻</button>
+<button id="reloadBtn" title="Reload">Reload</button>
 
 <!-- Debug -->
 <div id="debugPanel">

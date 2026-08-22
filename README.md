@@ -15,20 +15,33 @@ Play four different virtual instruments using only your hands in front of a came
 | **Guitar** | Move hand up/down across the horizontal strings. Position on X-axis shifts pitch (frets). Includes a Chord Lesson mode. |
 | **Guzheng** | Same crossing motion as guitar but with 13 pentatonic strings (D3–F#5). Warmer, brighter plucked sound. |
 | **Drums** | Strike downward into the on-screen pad zones — Hi-Hat, Crash, Tom, Snare, Kick. The faster the strike, the louder the hit. |
-| **Theremin** | Hover hands in the air. Left hand height = pitch (up = high). Right hand height = volume (up = loud). |
+| **Theremin** | Hover hands in the air. Left hand height = pitch (up = high). Right hand height = volume (up = loud). Includes Note Lesson and Song Lesson modes. |
 
 ### Controls
 
 - Switch instruments via the top bar buttons
-- Guitar only: toggle **Free Play** or **Chord Lesson** sub-modes
+- Guitar: toggle **Free Play** or **Chord Lesson** sub-modes
+- Theremin: toggle **Free Play**, **Note Lesson**, or **Song Lesson** sub-modes
 - In Chord Lesson: double-click the chord name to hear a preview
+- In Song Lesson: select from 4 classic songs and follow along with lyrics and volume tips
 
 ## Components
 
 | File | Purpose |
 |------|---------|
 | `server.js` | Express static file server, port 3002 |
-| `public/index.html` | All game logic, audio synthesis, hand tracking, and rendering |
+| `public/index.html` | Main HTML structure with all UI panels |
+| `public/js/main.js` | Entry point, MediaPipe setup, render loop |
+| `public/js/state.js` | Global state management |
+| `public/js/constants.js` | Instrument types, modes, and color definitions |
+| `public/js/data.js` | Instrument data (strings, drums, chords, notes) |
+| `public/js/songs.js` | Song lesson database with lyrics and timing |
+| `public/js/audio.js` | Web Audio synthesis (Karplus-Strong, theremin, drums) |
+| `public/js/detection.js` | Hand tracking and gesture detection |
+| `public/js/render.js` | Canvas drawing (instruments, hands, UI) |
+| `public/js/ui.js` | DOM manipulation and event handlers |
+| `public/js/draw.js` | Draw mode functionality |
+| `public/style.css` | All styling |
 
 ### External Dependencies
 
@@ -42,6 +55,21 @@ All sound is synthesised in-browser using the Web Audio API:
 - **Guitar / Guzheng** — Karplus-Strong physical modelling
 - **Drums** — oscillator envelopes + filtered noise bursts
 - **Theremin** — continuous oscillator with LFO vibrato, pitch/gain controlled by hand position
+
+### Theremin Song Lessons
+
+The Song Lesson mode includes 4 classic songs:
+- **Twinkle Twinkle Little Star** — Traditional beginner-friendly melody
+- **Somewhere Over the Rainbow** — Harold Arlen's classic with octave leaps
+- **Ode to Joy** — Beethoven's powerful orchestral theme
+- **Jasmine Flower (茉莉花)** — Chinese folk song with pentatonic scale
+
+Each song includes:
+- Note sequences with lyrics
+- Beat timing based on BPM
+- Volume control tips for expression
+- Technique guidance for hand movements
+- Real-time progress tracking
 
 ## Running Locally
 

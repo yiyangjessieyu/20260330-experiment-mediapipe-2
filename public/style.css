@@ -1,11 +1,136 @@
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* ==========================================================================
+   Air Guitar — Clean Modern UI
+   ========================================================================== */
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --accent: #4f46e5;
+  --accent-bg: #eef2ff;
+  --success: #059669;
+  --success-bg: #d1fae5;
+  --radius: 6px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "SF Mono", "Fira Code", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.hidden { display: none !important; }
 
 body {
-  background: #0a0a0a;
-  overflow: hidden;
-  font-family: 'Georgia', serif;
-  color: #e0c882;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.5;
+  min-height: 100vh;
   user-select: none;
+}
+
+.app-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.brand { display: flex; align-items: center; gap: 0.65rem; }
+
+.brand h1 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+/* Mode Tabs */
+.mode-tabs {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px;
+  gap: 3px;
+}
+
+.tab-btn, .modeTabBtn {
+  background: transparent;
+  border: none;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.12s;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.tab-btn:hover, .modeTabBtn:hover { color: var(--text); }
+
+.tab-btn.active, .modeTabBtn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* Status Badge */
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #d1d5db;
+  transition: background 0.3s;
+}
+
+.status-badge.active .status-dot { background: var(--success); }
+.status-badge.active #status-text { color: var(--text); }
+
+/* Layout */
+.main-content {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1.25rem;
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .main-content { grid-template-columns: 1fr; }
+}
+
+.stage-section { display: flex; flex-direction: column; gap: 1rem; }
+
+/* Video Container */
+.video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #0f172a;
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 #video {
@@ -16,412 +141,197 @@ body {
 
 #canvas {
   position: absolute;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-/* ── Mode tab buttons (MUSIC / DRAW) ── */
-.modeTabBtn {
-  padding: 7px 20px;
-  font-family: 'Georgia', serif;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  background: transparent;
-  border: 1.5px solid rgba(224,200,130,0.25);
-  color: rgba(224,200,130,0.45);
-  cursor: pointer;
-  border-radius: 20px;
-  transition: all 0.2s;
-  flex-shrink: 0;
-}
-.modeTabBtn.active {
-  background: rgba(224,200,130,0.18);
-  border-color: #e0c882;
-  color: #e0c882;
-  box-shadow: 0 0 18px rgba(224,200,130,0.28);
-}
-.modeTabBtn:hover:not(.active) {
-  border-color: rgba(224,200,130,0.5);
-  color: rgba(224,200,130,0.75);
-}
-
-/* ── Draw toolbar ── */
-#drawToolbar {
-  position: fixed;
-  top: 56px;
-  right: 16px;
-  z-index: 100;
+/* Start Overlay */
+.start-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-#clearDrawBtn {
-  padding: 6px 16px;
-  font-family: 'Georgia', serif;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  background: rgba(180,60,60,0.15);
-  border: 1px solid rgba(220,80,80,0.45);
-  color: rgba(220,120,120,0.85);
-  cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-#clearDrawBtn:hover {
-  background: rgba(220,80,80,0.25);
-  border-color: rgba(220,80,80,0.8);
-  color: #ff8888;
+  justify-content: center;
+  z-index: 20;
+  transition: opacity 0.25s, visibility 0.25s;
 }
 
-/* ── Top bar ── */
-#topBar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 52px;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+.start-overlay.hidden { opacity: 0; visibility: hidden; }
+
+.start-card {
+  text-align: center;
+  padding: 2rem 2.5rem;
+  max-width: 380px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+.start-card h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.start-card p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.55;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.btn-primary:hover { opacity: 0.88; }
+
+/* Right Column */
+.controls-section {
   display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Card */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  padding: 0 16px;
-  gap: 8px;
-  z-index: 100;
+}
+
+.card h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.status-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+}
+
+/* Instrument Buttons */
+.instrument-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
 }
 
 .instrBtn {
-  padding: 7px 18px;
-  font-family: 'Georgia', serif;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  background: transparent;
-  border: 1.5px solid rgba(224,200,130,0.35);
-  color: rgba(224,200,130,0.55);
+  padding: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: var(--radius);
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s;
+  transition: all 0.12s;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
-.instrBtn.active {
-  background: rgba(224,200,130,0.2);
-  border-color: #e0c882;
-  color: #e0c882;
-  box-shadow: 0 0 14px rgba(224,200,130,0.25);
+
+.instrBtn.active, .instrBtn.btn-action.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
 }
+
 .instrBtn:hover:not(.active) {
-  border-color: rgba(224,200,130,0.6);
-  color: rgba(224,200,130,0.8);
+  background: var(--accent-bg);
+  border-color: var(--accent);
 }
 
-.topSep {
-  width: 1px;
-  height: 26px;
-  background: rgba(224,200,130,0.2);
-  margin: 0 4px;
-  flex-shrink: 0;
-}
-
-.modeBtn {
-  padding: 5px 14px;
-  font-family: 'Georgia', serif;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  background: transparent;
-  border: 1px solid rgba(224,200,130,0.35);
-  color: rgba(224,200,130,0.55);
-  cursor: pointer;
-  border-radius: 3px;
-  transition: all 0.2s;
-}
-.modeBtn.active {
-  background: rgba(224,200,130,0.12);
-  border-color: #e0c882;
-  color: #e0c882;
-}
-.modeBtn:hover:not(.active) {
-  border-color: rgba(224,200,130,0.5);
-  color: rgba(224,200,130,0.75);
-}
-#guitarSubModes { display: flex; gap: 6px; align-items: center; }
-#thereminSubModes { display: none; gap: 6px; align-items: center; }
-#thereminSep { display: none; }
-
-/* ── Theremin lesson panel ── */
-#thereminPanel {
-  position: fixed;
-  right: 16px;
-  top: 64px;
-  width: 200px;
-  background: rgba(5,8,16,0.92);
-  border: 1px solid rgba(100,160,255,0.3);
-  border-radius: 8px;
-  padding: 16px 14px;
-  z-index: 100;
-  display: none;
-  text-align: center;
-}
-#thereminPanel.visible { display: block; }
-#thereminNoteDisplay {
-  font-size: 3em;
-  font-weight: bold;
-  color: #80c8ff;
-  text-shadow: 0 0 24px rgba(100,180,255,0.5);
-  line-height: 1;
-}
-#thereminNoteLabel {
-  font-size: 0.8em;
-  color: #5080a0;
-  margin-top: 2px;
-  margin-bottom: 12px;
-  letter-spacing: 0.08em;
-  min-height: 1.1em;
-}
-#thereminHoldWrap {
-  height: 8px;
-  background: rgba(100,160,255,0.12);
-  border: 1px solid rgba(100,160,255,0.3);
-  border-radius: 4px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-#thereminHoldFill {
-  height: 100%;
-  width: 0%;
-  background: linear-gradient(to right, #4a9eff, #80ffcc);
-  border-radius: 4px;
-  transition: width 0.05s linear;
-  box-shadow: 0 0 8px rgba(100,200,255,0.6);
-}
-#thereminHint {
-  font-size: 10px;
-  color: #4060a0;
-  margin-bottom: 12px;
-  line-height: 1.5;
-}
-#thereminProgressRow {
-  display: flex;
-  justify-content: center;
-  gap: 7px;
-  margin-bottom: 12px;
-}
-#nextNoteBtn {
-  width: 100%;
-  padding: 7px;
-  font-family: 'Georgia', serif;
-  font-size: 12px;
-  background: transparent;
-  border: 1px solid rgba(100,160,255,0.35);
-  color: rgba(100,160,255,0.7);
-  cursor: pointer;
-  border-radius: 3px;
-  letter-spacing: 0.08em;
-  transition: all 0.2s;
-}
-#nextNoteBtn:hover {
-  background: rgba(100,160,255,0.1);
-  border-color: #80c8ff;
-  color: #80c8ff;
-}
-
-/* ── Chord lesson panel ── */
-#chordPanel {
-  position: fixed;
-  right: 16px;
-  top: 64px;
-  width: 210px;
-  background: rgba(10,6,2,0.92);
-  border: 1px solid rgba(224,200,130,0.25);
-  border-radius: 8px;
-  padding: 16px 14px;
-  z-index: 100;
-  display: none;
-}
-#chordPanel.visible { display: block; }
-
-#chordNameDisplay {
-  font-size: 2.4em;
-  font-weight: bold;
-  color: #e0c882;
-  text-align: center;
-  text-shadow: 0 0 20px rgba(224,200,130,0.4);
-  line-height: 1;
-}
-#chordFullName {
-  font-size: 0.85em;
-  color: #a08040;
-  text-align: center;
-  margin-top: 2px;
-  margin-bottom: 12px;
-  letter-spacing: 0.08em;
-}
-#chordDiagram { display: block; margin: 0 auto 12px; }
-#chordSteps { margin-bottom: 10px; }
-#chordSteps .step {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 11px;
-  color: #c8a860;
-  line-height: 1.45;
-  margin-bottom: 5px;
-}
-#chordSteps .step .fnum {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px; height: 16px;
-  border-radius: 50%;
-  font-weight: bold;
-  font-size: 10px;
-  flex-shrink: 0;
-  color: #111;
-  margin-top: 1px;
-}
-#fingerLegend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-bottom: 12px;
-  padding: 6px 8px;
-  background: rgba(255,255,255,0.04);
-  border-radius: 4px;
-}
-#fingerLegend .fleg {
+/* Play Mode Toggle */
+.play-mode-toggle-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 10px;
-  color: #a08040;
+  gap: 0.75rem;
 }
-#fingerLegend .fleg .fdot {
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-  font-size: 8px;
-  font-weight: bold;
-  color: #111;
-  text-align: center;
-  line-height: 12px;
+
+.play-mode-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
-#progressRow {
+
+.play-mode-switcher {
   display: flex;
-  justify-content: center;
-  gap: 7px;
-  margin-bottom: 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 2px;
+  gap: 2px;
+  flex: 1;
 }
-.progDot {
-  width: 10px; height: 10px;
-  border-radius: 50%;
-  border: 1px solid rgba(224,200,130,0.4);
-  background: transparent;
-  transition: all 0.3s;
-}
-.progDot.done {
-  background: #e0c882;
-  border-color: #e0c882;
-  box-shadow: 0 0 6px rgba(224,200,130,0.5);
-}
-.progDot.current {
-  border-color: #e0c882;
-  box-shadow: 0 0 8px rgba(224,200,130,0.4);
-}
-#nextChordBtn {
-  width: 100%;
-  padding: 7px;
-  font-family: 'Georgia', serif;
-  font-size: 12px;
-  background: transparent;
-  border: 1px solid rgba(224,200,130,0.35);
-  color: rgba(224,200,130,0.7);
+
+.play-mode-btn, .modeBtn {
+  padding: 0.28rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
   cursor: pointer;
-  border-radius: 3px;
-  letter-spacing: 0.08em;
-  transition: all 0.2s;
-}
-#nextChordBtn:hover {
-  background: rgba(224,200,130,0.1);
-  border-color: #e0c882;
-  color: #e0c882;
-}
-
-/* ── Feedback flash ── */
-#feedback {
-  position: fixed;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 3em;
-  font-weight: bold;
-  color: #e0c882;
-  text-shadow: 0 0 30px rgba(224,200,130,0.8);
-  pointer-events: none;
-  z-index: 200;
-  opacity: 0;
-  transition: opacity 0.15s;
-  letter-spacing: 0.1em;
-}
-
-/* ── Start screen ── */
-#startScreen {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0,0,0,0.92);
-  z-index: 300;
-}
-#startScreen h1 {
-  font-size: 3.5em;
-  color: #e0c882;
-  text-shadow: 0 0 30px rgba(224,200,130,0.4);
-  letter-spacing: 0.15em;
-  margin-bottom: 10px;
-}
-#startScreen .subtitle {
-  color: #a08040;
-  font-size: 1.05em;
-  margin-bottom: 8px;
-  letter-spacing: 0.05em;
-}
-#startScreen .controls {
-  color: #806030;
-  font-size: 0.88em;
-  margin-bottom: 28px;
-  text-align: center;
-  line-height: 1.8;
-}
-#startBtn {
-  padding: 14px 36px;
-  font-family: 'Georgia', serif;
-  font-size: 1.1em;
-  letter-spacing: 0.15em;
   background: transparent;
-  border: 2px solid #e0c882;
-  color: #e0c882;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-#startBtn:hover {
-  background: rgba(224,200,130,0.12);
-  box-shadow: 0 0 24px rgba(224,200,130,0.3);
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  flex: 1;
 }
 
-/* ── Reload ── */
-#reloadBtn {
-  position: fixed;
-  top: 10px; right: 12px;
-  z-index: 400;
-  background: rgba(0,0,0,0.5);
-  border: 1px solid rgba(224,200,130,0.4);
-  color: #e0c882;
-  font-size: 16px;
-  width: 34px; height: 34px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.play-mode-btn.active, .modeBtn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
 }
-#reloadBtn:hover { background: rgba(224,200,130,0.15); }
 
-/* ── String labels (guitar) ── */
+/* Buttons */
+.btn-action {
+  flex: 1;
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.12s;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.btn-action.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-action.primary:hover { opacity: 0.88; }
+.btn-action.secondary:hover { background: var(--border); }
+
+/* String labels (guitar only) */
 #stringLabels {
   position: fixed;
   left: 12px;
@@ -437,27 +347,303 @@ body {
 .strLabel {
   font-size: 13px;
   font-weight: bold;
-  color: rgba(160,120,50,0.7);
+  color: rgba(107,114,128,0.5);
   transition: color 0.1s, text-shadow 0.1s;
   width: 28px;
   text-align: center;
 }
 .strLabel.active {
-  color: #fff5aa;
-  text-shadow: 0 0 10px rgba(255,220,80,0.6);
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(79,70,229,0.6);
 }
 .strLabel.highlight {
-  color: #ffe060;
-  text-shadow: 0 0 14px rgba(255,200,50,0.8);
+  color: var(--accent);
+  text-shadow: 0 0 14px rgba(79,70,229,0.8);
 }
 
-/* ── Lesson hint ── */
+/* Theremin lesson panel */
+#thereminPanel {
+  display: none;
+  text-align: center;
+}
+#thereminPanel.visible { display: flex; }
+#thereminNoteDisplay {
+  font-size: 3em;
+  font-weight: bold;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(79,70,229,0.3);
+  line-height: 1;
+}
+#thereminNoteLabel {
+  font-size: 0.8em;
+  color: var(--text-muted);
+  margin-top: 2px;
+  margin-bottom: 12px;
+  letter-spacing: 0.08em;
+  min-height: 1.1em;
+}
+#thereminHoldWrap {
+  height: 8px;
+  background: var(--accent-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+#thereminHoldFill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.05s linear;
+  box-shadow: 0 0 8px rgba(79,70,229,0.4);
+}
+#thereminHint {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+#thereminProgressRow {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+/* Theremin song lesson panel */
+#thereminSongPanel {
+  display: none;
+  text-align: center;
+}
+#thereminSongPanel.visible { display: flex; }
+
+.song-selector {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#songMetadata {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 0.5rem 0.75rem;
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+#songTechniqueGuide {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--accent-bg);
+  padding: 0.65rem;
+  border-radius: var(--radius);
+  line-height: 1.5;
+  text-align: left;
+}
+
+#songNoteDisplay {
+  font-size: 2.8em;
+  font-weight: bold;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(79,70,229,0.3);
+  line-height: 1;
+}
+
+#songLyricDisplay {
+  font-size: 1.4em;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+#songVolTip {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  font-style: italic;
+}
+
+#songHoldWrap {
+  height: 8px;
+  background: var(--accent-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+#songHoldFill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.05s linear;
+  box-shadow: 0 0 8px rgba(79,70,229,0.4);
+}
+
+#songProgressRow {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  max-height: 60px;
+  overflow-y: auto;
+}
+
+.song-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.song-controls button {
+  flex: 1;
+}
+
+/* Chord lesson panel */
+#chordPanel {
+  display: none;
+}
+#chordPanel.visible { display: flex; }
+
+#chordNameDisplay {
+  font-size: 2.4em;
+  font-weight: bold;
+  color: var(--accent);
+  text-align: center;
+  text-shadow: 0 0 20px rgba(79,70,229,0.2);
+  line-height: 1;
+}
+#chordFullName {
+  font-size: 0.85em;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 2px;
+  margin-bottom: 12px;
+  letter-spacing: 0.08em;
+}
+#chordDiagram { display: block; margin: 0 auto 12px; }
+#chordSteps { margin-bottom: 10px; }
+#chordSteps .step {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.45;
+  margin-bottom: 5px;
+}
+#chordSteps .step .fnum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  font-weight: bold;
+  font-size: 10px;
+  flex-shrink: 0;
+  color: #fff;
+  margin-top: 1px;
+}
+#fingerLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 12px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-radius: 4px;
+}
+#fingerLegend .fleg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+#fingerLegend .fleg .fdot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  font-size: 8px;
+  font-weight: bold;
+  color: #fff;
+  text-align: center;
+  line-height: 12px;
+}
+#progressRow {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.progDot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  transition: all 0.3s;
+}
+.progDot.done {
+  background: var(--success);
+  border-color: var(--success);
+  box-shadow: 0 0 6px rgba(5,150,105,0.5);
+}
+.progDot.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(79,70,229,0.4);
+}
+
+/* Feedback flash */
+#feedback {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3em;
+  font-weight: bold;
+  color: var(--accent);
+  text-shadow: 0 0 30px rgba(79,70,229,0.5);
+  pointer-events: none;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.15s;
+  letter-spacing: 0.1em;
+}
+
+/* Reload button */
+#reloadBtn {
+  position: fixed;
+  top: 10px; right: 12px;
+  z-index: 400;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+#reloadBtn:hover { background: var(--bg); }
+
+/* Lesson hint */
 #lessonHint {
   position: fixed;
   bottom: 36px;
   left: 50%;
   transform: translateX(-50%);
-  color: rgba(160,120,50,0.8);
+  color: var(--text-muted);
   font-size: 14px;
   letter-spacing: 0.08em;
   pointer-events: none;
@@ -467,7 +653,18 @@ body {
 }
 #lessonHint.visible { display: block; }
 
-/* ── Debug panel ── */
+/* Draw toolbar */
+#drawToolbar {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Debug panel */
 #debugPanel {
   position: fixed;
   bottom: 0; left: 0; right: 0;

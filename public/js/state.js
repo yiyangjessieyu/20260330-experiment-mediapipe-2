@@ -37,4 +37,11 @@ export const state = {
   thereminHoldStart: null,
   thereminLessonProgress: [],
   thereminHoldFrac: 0,
+
+  // Theremin song lesson
+  thereminSongActive: false,
+  currentSongId: 'twinkle',
+  songNoteIdx: 0,
+  songHoldStart: null,
+  songHoldFrac: 0,
 };

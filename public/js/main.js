@@ -2,7 +2,8 @@
 
 import { canvas, state } from './state.js';
 import { INSTRUMENT } from './constants.js';
-import { CHORDS, THEREMIN_NOTES, strings, guzStrings } from './data.js';
+import { CHORDS, THEREMIN_NOTES, strings, guzStrings, NOTE_FREQ_MAP } from './data.js';
+import { THEREMIN_SONGS } from './songs.js';
 import { audio, initAudio, initTheremin, updateTheremin } from './audio.js';
 import {
   drawBackground, drawCamera,
@@ -10,7 +11,7 @@ import {
   drawGuzhengBody, drawGuzNoteLabels,
   drawDrums, drawTheremin, drawHands,
 } from './render.js';
-import { showChord, showThereminNote, advanceThereminLesson } from './ui.js';
+import { showChord, showThereminNote, advanceThereminLesson, showSongNote, advanceSongNote } from './ui.js';
 import {
   processStringInstrumentHands,
   processDrumHands,
@@ -37,6 +38,7 @@ state.chordProgress         = new Array(CHORDS.length).fill(false);
 state.thereminLessonProgress = new Array(THEREMIN_NOTES.length).fill(false);
 showChord(0);
 showThereminNote(0);
+showSongNote(0);
 
 // ── Render loop ────────────────────────────────────────────────────────────────
 
@@ -114,6 +116,34 @@ function checkThereminLesson() {
   }
 }
 
+function checkThereminSong() {
+  const song = THEREMIN_SONGS[state.currentSongId];
+  if (!song || state.songNoteIdx >= song.notes.length) return;
+  
+  const targetNote = song.notes[state.songNoteIdx];
+  const targetFreq = NOTE_FREQ_MAP[targetNote.note];
+  if (!targetFreq) return;
+  
+  const ratio  = audio.thereminPitch / targetFreq;
+  const inTune = ratio > 0.915 && ratio < 1.092 && audio.thereminVolNorm > 0.08;
+  const now = Date.now();
+  
+  if (inTune) {
+    if (!state.songHoldStart) state.songHoldStart = now;
+    // Hold time based on beats (60000ms/bpm = ms per beat)
+    const holdTimeMs = (targetNote.beats * 60000 / song.bpm) * 0.8; // 80% of beat duration
+    state.songHoldFrac = Math.min(1, (now - state.songHoldStart) / holdTimeMs);
+    if (state.songHoldFrac >= 1) {
+      advanceSongNote();
+      state.songHoldStart = null;
+      state.songHoldFrac  = 0;
+    }
+  } else {
+    state.songHoldStart = null;
+    state.songHoldFrac  = 0;
+  }
+}
+
 // ── Camera / MediaPipe ─────────────────────────────────────────────────────────
 
 async function startCamera() {
@@ -156,9 +186,13 @@ async function startCamera() {
         updateTheremin(lms);
         if (state.thereminLessonActive && audio.thereminActive) {
           checkThereminLesson();
+        } else if (state.thereminSongActive && audio.thereminActive) {
+          checkThereminSong();
         } else {
           state.thereminHoldStart = null;
           state.thereminHoldFrac  = 0;
+          state.songHoldStart = null;
+          state.songHoldFrac  = 0;
         }
         break;
     }
@@ -179,12 +213,17 @@ async function startCamera() {
     await camera.start();
 
     initDraw();
-    document.getElementById('startScreen').style.display = 'none';
+    const startOverlay = document.getElementById('startScreen');
+    if (startOverlay) startOverlay.classList.add('hidden');
+    const statusBadge = document.getElementById('status-badge');
+    if (statusBadge) statusBadge.classList.add('active');
+    document.getElementById('status-text').textContent = 'Camera Active';
     requestAnimationFrame(render);
 
   } catch (err) {
     logError(`Camera error: ${err.message}`);
-    document.querySelector('#startScreen p').textContent = `Camera error: ${err.message}`;
+    const startCard = document.querySelector('.start-card p');
+    if (startCard) startCard.textContent = `Camera error: ${err.message}`;
   }
 }
 
