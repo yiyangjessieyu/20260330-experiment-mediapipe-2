@@ -2,9 +2,9 @@
 
 import { canvas, state } from './state.js';
 import { INSTRUMENT } from './constants.js';
-import { CHORDS, THEREMIN_NOTES, strings, guzStrings, NOTE_FREQ_MAP } from './data.js';
+import { CHORDS, THEREMIN_NOTES, strings, guzStrings, DRUM_ZONES, NOTE_FREQ_MAP } from './data.js';
 import { THEREMIN_SONGS } from './songs.js';
-import { audio, initAudio, initTheremin, updateTheremin } from './audio.js';
+import { audio, initAudio, initTheremin, updateTheremin, freqToNoteName } from './audio.js';
 import {
   drawBackground, drawCamera,
   drawFrets, drawStringSet,
@@ -19,6 +19,11 @@ import {
   checkGuzPluckForLandmark,
 } from './detection.js';
 import { initDraw, resizeDraw, processDrawHands, drawDrawMode, resetDrawTracking } from './draw.js';
+
+// ── BroadcastChannel setup for cross-tab visuals ─────────────────────────────────
+const instrumentBroadcastChannel = typeof BroadcastChannel !== 'undefined'
+  ? new BroadcastChannel('instrument_visuals')
+  : null;
 
 // ── Viewport ───────────────────────────────────────────────────────────────────
 
@@ -70,6 +75,46 @@ function render() {
     case INSTRUMENT.THEREMIN:
       drawTheremin();
       break;
+  }
+
+  // Post real-time instrument telemetry to cross-tab visualizer
+  if (instrumentBroadcastChannel) {
+    const isGuitar = state.currentInstrument === INSTRUMENT.GUITAR;
+    const strArr = isGuitar ? strings : guzStrings;
+    instrumentBroadcastChannel.postMessage({
+      currentInstrument: state.currentInstrument,
+      strings: strArr.map(s => ({
+        vibration: s.vibration,
+        vibPhase: s.vibPhase,
+        thickness: s.thickness,
+        color: s.color,
+        rgb: s.rgb,
+        yFrac: s.yFrac,
+        note: s.note,
+        segments: s.segments || []
+      })),
+      drumZones: DRUM_ZONES.map(z => ({
+        id: z.id,
+        label: z.label,
+        xFrac: z.xFrac,
+        yFrac: z.yFrac,
+        rFrac: z.rFrac,
+        color: z.color,
+        rgb: z.rgb,
+        hitAnim: z.hitAnim || 0
+      })),
+      theremin: {
+        active: audio.thereminActive,
+        pitch: audio.thereminPitch,
+        pitchY: audio.thereminPitchY,
+        volNorm: audio.thereminVolNorm,
+        volY: audio.thereminVolY,
+        noteName: audio.thereminActive ? freqToNoteName(audio.thereminPitch) : '',
+        thereminTime: audio.thereminTime
+      },
+      landmarks: state.latestLandmarks ? state.latestLandmarks.map(lm => lm.map(pt => ({ x: pt.x, y: pt.y }))) : [],
+      timestamp: Date.now()
+    });
   }
 
   drawHands(state.latestLandmarks);

@@ -402,7 +402,7 @@ export function showSongNote(idx) {
   state.songNoteIdx = idx;
   if (idx >= song.notes.length) {
     // Song complete
-    showFeedback('Song Complete! 🎉', 2500);
+    showFeedback('Song Complete!', 2500);
     state.songNoteIdx = 0;
     idx = 0;
   }
@@ -420,11 +420,11 @@ export function advanceSongNote() {
   if (!song) return;
   
   const currentNote = song.notes[state.songNoteIdx];
-  showFeedback(`${currentNote.name} - ${currentNote.lyric} ✓`, 800);
+  showFeedback(`${currentNote.name} - ${currentNote.lyric}`, 800);
   
   const next = state.songNoteIdx + 1;
   if (next >= song.notes.length) {
-    showFeedback('🎵 Song Complete! 🎵', 2500);
+    showFeedback('Song Complete!', 2500);
     setTimeout(() => {
       state.songNoteIdx = 0;
       showSongNote(0);
@@ -477,3 +477,11 @@ document.getElementById('skipNoteBtn').addEventListener('click', () => {
   state.songHoldFrac = 0;
   advanceSongNote();
 });
+
+const launchVisualsBtn = document.getElementById('launchVisualsBtn');
+if (launchVisualsBtn) {
+  launchVisualsBtn.addEventListener('click', () => {
+    window.open('visuals.html', '_blank');
+  });
+}
+

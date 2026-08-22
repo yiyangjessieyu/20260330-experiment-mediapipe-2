@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instrument Visuals — Fullscreen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="visuals-page">
+
+  <!-- Fullscreen Canvas -->
+  <video id="visualsVideo" autoplay playsinline muted style="position:absolute; top:-9999px; left:-9999px; width:640px; height:480px;"></video>
+  <canvas id="visualsCanvas"></canvas>
+
+  <!-- Floating HUD Overlay -->
+  <div class="visuals-hud" id="hudOverlay">
+    <!-- Header -->
+    <div class="hud-header">
+      <div class="hud-title">
+        <h1 id="visualsInstrumentName">INSTRUMENT VISUALS</h1>
+        <span class="hud-subtitle">Fullscreen Performance</span>
+      </div>
+      <div class="hud-status-badge" id="statusBadge">
+        <span class="dot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+    </div>
+
+    <!-- Center Pitch & Note Display (Theremin/Guitar Note) -->
+    <div class="hud-center-display" id="centerNoteDisplay">
+      <div class="note-big" id="noteBig"></div>
+      <div class="pitch-freq-text" id="pitchFreq"></div>
+    </div>
+
+    <!-- Footer Controls -->
+    <div class="hud-footer">
+      <div class="hud-controls-group">
+        <span style="font-size: 0.8rem; color: #9ca3af; font-weight: 600;">FULLSCREEN INSTRUMENT STAGE</span>
+      </div>
+
+      <div class="hud-controls-group">
+        <button class="hud-btn" id="audioToggleBtn">
+          <span id="audioText">Audio Muted</span>
+        </button>
+        <button class="hud-btn" id="fullscreenBtn">
+          Fullscreen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initial Fullscreen Prompt Overlay -->
+  <div class="fullscreen-overlay-prompt" id="fullscreenOverlay">
+    <div class="fullscreen-prompt-card">
+      <h2 id="promptHeading">Instrument Visuals</h2>
+      <p>Click anywhere or press the button below to enter full screen visuals mode.</p>
+      <button class="prompt-btn" id="startFullscreenBtn">
+        Enter Fullscreen Visuals
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="js/visuals.js"></script>
+</body>
+</html>
