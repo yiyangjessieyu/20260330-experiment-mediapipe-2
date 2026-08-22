@@ -43,10 +43,38 @@ All sound is synthesised in-browser using the Web Audio API:
 - **Drums** — oscillator envelopes + filtered noise bursts
 - **Theremin** — continuous oscillator with LFO vibrato, pitch/gain controlled by hand position
 
-## Running
+## Running Locally
 
-```bash
-npm install
-node server.js
-# Open http://localhost:3002
-```
+### Prerequisites
+
+- **Node.js** (v14 or higher)
+- **npm** (comes with Node.js)
+- A **webcam** (required for hand tracking)
+- A modern browser (Chrome, Edge, or Firefox recommended)
+
+### Setup & Run
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Start the server**
+   ```bash
+   node server.js
+   ```
+
+3. **Open in browser**
+   
+   Navigate to [http://localhost:3002](http://localhost:3002)
+
+4. **Allow camera access**
+   
+   When prompted, grant the browser permission to use your webcam
+
+### Troubleshooting
+
+- **Node.js library error on macOS** (e.g., `Library not loaded: libicui18n.73.dylib`): This happens when Homebrew packages are out of sync. Fix with: `brew reinstall node`
+- **Port already in use?** The server runs on port 3002 by default. If that port is busy, edit `server.js` to use a different port.
+- **Camera not working?** Make sure your browser has camera permissions enabled and no other application is using the webcam.
+- **Hands not detected?** Ensure good lighting and keep your hands visible within the camera frame.
