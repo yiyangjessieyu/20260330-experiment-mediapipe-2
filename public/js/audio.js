@@ -270,6 +270,13 @@ export function updateTheremin(landmarks) {
     return;
   }
 
+  // Need at least 2 hands for theremin: one for pitch, one for volume
+  if (landmarks.length < 2) {
+    audio.thereminGain.gain.setTargetAtTime(0, now, 0.08);
+    audio.thereminActive = false;
+    return;
+  }
+
   audio.thereminActive = true;
 
   // Sort hands by screen x: leftmost = pitch, rightmost = volume

@@ -65,14 +65,19 @@ export const DRUM_ZONES = [
 
 // ── Theremin note lesson sequence ─────────────────────────────────────────────
 export const THEREMIN_NOTES = [
-  { name: 'C4', label: 'Middle C',   freq: 261.63 },
-  { name: 'D4', label: '',           freq: 293.66 },
-  { name: 'E4', label: '',           freq: 329.63 },
-  { name: 'F4', label: '',           freq: 349.23 },
-  { name: 'G4', label: '',           freq: 392.00 },
-  { name: 'A4', label: 'Concert A',  freq: 440.00 },
+  { name: 'B5', label: '',           freq: 987.77 },
+  { name: 'A5', label: '',           freq: 880.00 },
+  { name: 'G5', label: '',           freq: 783.99 },
+  { name: 'E5', label: '',           freq: 659.25 },
+  { name: 'D5', label: '',           freq: 587.33 },
   { name: 'B4', label: '',           freq: 493.88 },
-  { name: 'C5', label: 'One octave up', freq: 523.25 },
+  { name: 'A4', label: 'Concert A',  freq: 440.00 },
+  { name: 'G4', label: '',           freq: 392.00 },
+  { name: 'E4', label: '',           freq: 329.63 },
+  { name: 'D4', label: '',           freq: 293.66 },
+  { name: 'B3', label: '',           freq: 246.94 },
+  { name: 'A3', label: '',           freq: 220.00 },
+  { name: 'G3', label: '',           freq: 196.00 },
 ];
 
 // ── Note to frequency map (for song lessons) ──────────────────────────────────

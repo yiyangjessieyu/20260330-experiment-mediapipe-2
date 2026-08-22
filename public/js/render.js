@@ -4,7 +4,8 @@
 
 import { state, ctx } from './state.js';
 import { INSTRUMENT, FINGERTIP_IDS, HAND_CONNECTIONS, FRET_MARKERS, BG_COLORS } from './constants.js';
-import { strings, guzStrings, DRUM_ZONES, THEREMIN_NOTES } from './data.js';
+import { strings, guzStrings, DRUM_ZONES, THEREMIN_NOTES, NOTE_FREQ_MAP } from './data.js';
+import { THEREMIN_SONGS } from './songs.js';
 import { audio, freqToNoteName } from './audio.js';
 
 const THEREMIN_MIN_FREQ = 130.81;
@@ -258,6 +259,237 @@ export function drawTheremin() {
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   ctx.fillRect(pitchBarX - 8, pitchBarY, 16, pitchBarH);
 
+  // Draw vertical spine line for note indicators on the right side
+  const axisX = W - 50;
+  ctx.beginPath();
+  ctx.moveTo(axisX, 0);
+  ctx.lineTo(axisX, H);
+  ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Draw note indicators with horizontal guide lines (inspired by note ladder design)
+  THEREMIN_NOTES.forEach(note => {
+    const noteY = pitchBarY + freqToPitchY(note.freq) * pitchBarH;
+    
+    // Determine if current pitch matches this note
+    const isCurrentNote = audio.thereminActive && 
+                          Math.abs(audio.thereminPitch - note.freq) < note.freq * 0.05;
+    
+    // Draw horizontal note lane line across screen
+    ctx.beginPath();
+    ctx.moveTo(0, noteY);
+    ctx.lineTo(W - 60, noteY);
+    if (isCurrentNote) {
+      ctx.strokeStyle = 'rgba(80,220,140,0.7)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([]);
+      ctx.shadowColor = 'rgba(80,220,140,0.6)';
+      ctx.shadowBlur = 12;
+    } else {
+      ctx.strokeStyle = 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 5]);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.setLineDash([]);
+    
+    // Note Tag Badge on right edge (larger and more visible)
+    const badgeWidth = 44;
+    const badgeHeight = 24;
+    const badgeX = axisX - badgeWidth / 2;
+    const badgeY = noteY - badgeHeight / 2;
+
+    ctx.save();
+    if (isCurrentNote) {
+      ctx.shadowColor = 'rgba(80,220,140,0.8)';
+      ctx.shadowBlur = 15;
+      ctx.fillStyle = 'rgba(80,220,140,1)';
+      ctx.fillRect(badgeX, badgeY, badgeWidth, badgeHeight);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 13px Georgia';
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.strokeStyle = 'rgba(203,213,225,0.8)';
+      ctx.lineWidth = 1;
+      ctx.fillRect(badgeX, badgeY, badgeWidth, badgeHeight);
+      ctx.strokeRect(badgeX, badgeY, badgeWidth, badgeHeight);
+      ctx.fillStyle = '#334155';
+      ctx.font = '600 13px Georgia';
+    }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(note.name, badgeX + badgeWidth / 2, badgeY + badgeHeight / 2);
+    ctx.restore();
+  });
+
+  // Left side pitch target guide for song lesson mode
+  if (state.thereminSongActive) {
+    const currentSong = THEREMIN_SONGS[state.currentSongId];
+    if (currentSong && currentSong.notes[state.songNoteIdx]) {
+      const targetNote = currentSong.notes[state.songNoteIdx];
+      const targetNoteName = targetNote.note;
+      const targetFreq = NOTE_FREQ_MAP[targetNoteName];
+      
+      if (targetFreq) {
+        // Draw left-side pitch target indicator (YELLOW THEME)
+        const targetIndicatorX = 130;
+        const targetY = pitchBarY + freqToPitchY(targetFreq) * pitchBarH;
+        const semFactor = Math.pow(2, 1.5 / 12);
+        const hiTargetY = pitchBarY + freqToPitchY(targetFreq * semFactor) * pitchBarH;
+        const loTargetY = pitchBarY + freqToPitchY(targetFreq / semFactor) * pitchBarH;
+        
+        // Check if user is in the target zone
+        const isInZone = audio.thereminActive && 
+                        Math.abs(audio.thereminPitch - targetFreq) < targetFreq * 0.05;
+        
+        // Draw target zone band
+        ctx.save();
+        const zonePulse = isInZone ? (0.5 + 0.5 * Math.sin(audio.thereminTime * 8)) : 1;
+        ctx.fillStyle = isInZone
+          ? `rgba(80,220,140,${0.18 + state.songHoldFrac * 0.32 * zonePulse})`
+          : 'rgba(255,200,50,0.15)'; // Yellow
+        ctx.fillRect(targetIndicatorX - 45, hiTargetY, 90, loTargetY - hiTargetY);
+        
+        ctx.strokeStyle = isInZone
+          ? `rgba(80,240,160,${0.7 + state.songHoldFrac * 0.3})`
+          : 'rgba(255,200,50,0.7)'; // Yellow
+        ctx.lineWidth = isInZone ? 2.5 : 2;
+        if (isInZone) { 
+          ctx.shadowColor = '#50f0a0'; 
+          ctx.shadowBlur = 10 * state.songHoldFrac; 
+        }
+        ctx.strokeRect(targetIndicatorX - 45, hiTargetY, 90, loTargetY - hiTargetY);
+        ctx.shadowBlur = 0;
+        
+        // Draw horizontal target line
+        ctx.beginPath();
+        ctx.moveTo(targetIndicatorX - 45, targetY);
+        ctx.lineTo(targetIndicatorX + 45, targetY);
+        ctx.strokeStyle = isInZone ? 'rgba(80,240,160,0.9)' : 'rgba(255,200,50,0.9)'; // Yellow
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash(isInZone ? [] : [6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // Draw target note badge
+        ctx.fillStyle = isInZone ? 'rgba(80,220,140,1)' : 'rgba(255,200,50,1)'; // Yellow
+        ctx.fillRect(targetIndicatorX - 30, targetY - 14, 60, 28);
+        ctx.fillStyle = isInZone ? '#FFFFFF' : '#000000'; // Black text on yellow
+        ctx.font = 'bold 14px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText(targetNoteName, targetIndicatorX, targetY + 5);
+        
+        // Draw label above
+        ctx.font = '11px Georgia';
+        ctx.fillStyle = 'rgba(255,200,50,0.8)'; // Yellow
+        ctx.fillText('PITCH TARGET', targetIndicatorX, pitchBarY - 20);
+        
+        // Arrow hint when not in zone
+        if (!isInZone && audio.thereminActive) {
+          const curPY = audio.thereminPitchY;
+          const targetPY = freqToPitchY(targetFreq);
+          const arrow = curPY > targetPY ? '↑' : '↓';
+          ctx.font = '20px Georgia';
+          ctx.fillStyle = 'rgba(255,200,50,0.8)'; // Yellow
+          ctx.fillText(arrow, targetIndicatorX, targetY - 25);
+        }
+        
+        ctx.restore();
+        
+        // Draw volume hand target guide on the RIGHT side (BLUE THEME)
+        const volIndicatorX = W - 130;
+        
+        // Parse volume tip to get target volume percentage
+        const volTip = targetNote.volTip || '';
+        const volMatch = volTip.match(/(\d+)%/);
+        const targetVolPercent = volMatch ? parseInt(volMatch[1]) : 50;
+        
+        // Convert volume percentage to Y position (remember: top = high volume, bottom = low)
+        // Volume of 100% should be at top (yRatio = 0), 0% at bottom (yRatio = 1)
+        const targetVolYRatio = 1 - (targetVolPercent / 100);
+        const targetVolY = pitchBarY + targetVolYRatio * pitchBarH;
+        
+        // Create target zone (±15% tolerance)
+        const volTolerance = 0.15;
+        const hiVolY = pitchBarY + Math.max(0, targetVolYRatio - volTolerance) * pitchBarH;
+        const loVolY = pitchBarY + Math.min(1, targetVolYRatio + volTolerance) * pitchBarH;
+        
+        // Check if user's volume is in the target zone
+        const isVolInZone = audio.thereminActive &&
+                           Math.abs(audio.thereminVolY - targetVolYRatio) < volTolerance;
+        
+        ctx.save();
+        
+        // Draw volume target zone band
+        const volZonePulse = isVolInZone ? (0.5 + 0.5 * Math.sin(audio.thereminTime * 8)) : 1;
+        ctx.fillStyle = isVolInZone
+          ? `rgba(80,220,140,${0.18 + 0.32 * volZonePulse})`
+          : 'rgba(70,150,255,0.15)'; // Blue
+        ctx.fillRect(volIndicatorX - 45, hiVolY, 90, loVolY - hiVolY);
+        
+        ctx.strokeStyle = isVolInZone
+          ? `rgba(80,240,160,${0.7 + 0.3})`
+          : 'rgba(70,150,255,0.7)'; // Blue
+        ctx.lineWidth = isVolInZone ? 2.5 : 2;
+        if (isVolInZone) { 
+          ctx.shadowColor = '#50f0a0'; 
+          ctx.shadowBlur = 10; 
+        }
+        ctx.strokeRect(volIndicatorX - 45, hiVolY, 90, loVolY - hiVolY);
+        ctx.shadowBlur = 0;
+        
+        // Draw horizontal target line at exact volume
+        ctx.beginPath();
+        ctx.moveTo(volIndicatorX - 45, targetVolY);
+        ctx.lineTo(volIndicatorX + 45, targetVolY);
+        ctx.strokeStyle = isVolInZone ? 'rgba(80,240,160,0.9)' : 'rgba(70,150,255,0.9)'; // Blue
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash(isVolInZone ? [] : [6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // Draw volume percentage badge
+        ctx.fillStyle = isVolInZone ? 'rgba(80,220,140,1)' : 'rgba(70,150,255,1)'; // Blue
+        ctx.fillRect(volIndicatorX - 22, targetVolY - 12, 44, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 11px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${targetVolPercent}%`, volIndicatorX, targetVolY + 4);
+        
+        // Draw label above
+        ctx.font = '11px Georgia';
+        ctx.fillStyle = 'rgba(70,150,255,0.8)'; // Blue
+        ctx.fillText('VOL TARGET', volIndicatorX, pitchBarY - 20);
+        
+        // Arrow hint when not in zone
+        if (!isVolInZone && audio.thereminActive) {
+          const curVolY = audio.thereminVolY;
+          const arrow = curVolY > targetVolYRatio ? '↑' : '↓';
+          ctx.font = '20px Georgia';
+          ctx.fillStyle = 'rgba(70,150,255,0.8)'; // Blue
+          ctx.fillText(arrow, volIndicatorX, targetVolY - 20);
+        }
+        
+        // Show current volume position indicator (BLUE)
+        if (audio.thereminActive) {
+          const currentVolY = pitchBarY + audio.thereminVolY * pitchBarH;
+          ctx.beginPath();
+          ctx.arc(volIndicatorX, currentVolY, 9, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(70,150,255,0.9)'; // Blue to match volume guide
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        
+        ctx.restore();
+      }
+    }
+  }
+
   // Theremin lesson target zone
   if (state.thereminLessonActive && THEREMIN_NOTES[state.thereminLessonIdx]) {
     const tNote = THEREMIN_NOTES[state.thereminLessonIdx];
@@ -303,21 +535,47 @@ export function drawTheremin() {
     if (_songHoldFill) _songHoldFill.style.width = `${state.songHoldFrac * 100}%`;
   }
 
-  ctx.beginPath(); ctx.arc(pitchBarX, pitchBarY + audio.thereminPitchY * pitchBarH, 9, 0, Math.PI * 2);
-  ctx.fillStyle = waveColor;
-  ctx.shadowColor = waveColor; ctx.shadowBlur = 12;
-  ctx.fill(); ctx.shadowBlur = 0;
-  ctx.font = '11px Georgia'; ctx.fillStyle = 'rgba(200,200,200,0.5)';
-  ctx.textAlign = 'center'; ctx.fillText('PITCH', pitchBarX, pitchBarY - 8);
+  // Pitch tracker on LEFT (YELLOW in song mode, original color in other modes)
+  ctx.beginPath(); 
+  ctx.arc(pitchBarX, pitchBarY + audio.thereminPitchY * pitchBarH, 9, 0, Math.PI * 2);
+  if (state.thereminSongActive) {
+    // Yellow pitch tracker in song mode
+    ctx.fillStyle = 'rgba(255,200,50,0.9)';
+    ctx.shadowColor = 'rgba(255,200,50,0.8)';
+    ctx.shadowBlur = 12;
+  } else {
+    // Original waveform color in other modes
+    ctx.fillStyle = waveColor;
+    ctx.shadowColor = waveColor;
+    ctx.shadowBlur = 12;
+  }
+  ctx.fill(); 
+  ctx.shadowBlur = 0;
+  ctx.font = '11px Georgia'; 
+  ctx.fillStyle = state.thereminSongActive ? 'rgba(255,200,50,0.8)' : 'rgba(200,200,200,0.5)';
+  ctx.textAlign = 'center'; 
+  ctx.fillText('PITCH', pitchBarX, pitchBarY - 8);
 
-  const volBarX = W - 80;
+  // Volume bar on RIGHT (BLUE in song mode, white in other modes)
+  const volBarX = W - 130;
   ctx.fillStyle = 'rgba(255,255,255,0.04)';
   ctx.fillRect(volBarX - 8, pitchBarY, 16, pitchBarH);
-  ctx.beginPath(); ctx.arc(volBarX, pitchBarY + audio.thereminVolY * pitchBarH, 9, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 10;
-  ctx.fill(); ctx.shadowBlur = 0;
-  ctx.fillStyle = 'rgba(200,200,200,0.5)';
+  ctx.beginPath(); 
+  ctx.arc(volBarX, pitchBarY + audio.thereminVolY * pitchBarH, 9, 0, Math.PI * 2);
+  if (state.thereminSongActive) {
+    // Blue volume tracker in song mode
+    ctx.fillStyle = 'rgba(70,150,255,0.9)';
+    ctx.shadowColor = 'rgba(70,150,255,0.8)';
+    ctx.shadowBlur = 12;
+  } else {
+    // White volume tracker in other modes
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 10;
+  }
+  ctx.fill(); 
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = state.thereminSongActive ? 'rgba(70,150,255,0.8)' : 'rgba(200,200,200,0.5)';
   ctx.fillText('VOL', volBarX, pitchBarY - 8);
   ctx.textAlign = 'left';
 
